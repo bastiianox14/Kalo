@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Kalo</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #0a0a0a;
+    --muted: #6b6b6b;
+    --subtle: #f3f3f3;
+    --border: #e5e5e5;
+    --border-strong: #0a0a0a;
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  }
+
+  button:active {
+    transform: scale(0.985);
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .icon-svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    flex-shrink: 0;
+  }
+
+  .icon-svg.sm {
+    width: 16px;
+    height: 16px;
+  }
+
+  .icon-svg.lg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Onboarding */
+  .onboarding {
+    min-height: 100dvh;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 28px 22px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .step-dots {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .step-dot {
+    height: 4px;
+    flex: 1;
+    border-radius: 999px;
+    background: var(--border);
+  }
+
+  .step-dot.active {
+    background: var(--fg);
+  }
+
+  .step-title {
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+
+  .step-desc {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 0 0 24px;
+  }
+
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 54dvh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .choice-list::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .choice-list::-webkit-scrollbar-thumb {
+    background: #cfcfcf;
+    border-radius: 999px;
+  }
+
+  .choice-btn {
+    width: 100%;
+    padding: 15px 16px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 16px;
+    font-weight: 500;
+    border-radius: var(--radius);
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .choice-btn.selected {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  /* Minimalist Black & White Clock */
+  .clock-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 18px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .clock-face {
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+    border: 2px solid var(--fg);
+    position: relative;
+    background: var(--bg);
+  }
+
+  .clock-center {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--fg);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+  }
+
+  .clock-hand {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: 50% 100%;
+    background: var(--fg);
+    border-radius: 999px;
+  }
+
+  .clock-hand.hour {
+    width: 3.5px;
+    height: 38px;
+    margin-left: -1.75px;
+    z-index: 2;
+  }
+
+  .clock-hand.minute {
+    width: 2px;
+    height: 54px;
+    margin-left: -1px;
+    z-index: 3;
+  }
+
+  .time-inputs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .time-select {
+    font-size: 24px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .time-colon {
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  .onboarding-footer {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .btn-secondary {
+    padding: 14px 18px;
+    font-size: 15px;
+    font-weight: 550;
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--border);
+  }
+
+  .btn-primary {
+    flex: 1;
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: var(--radius);
+    background: var(--fg);
+    color: var(--bg);
+    border: 1px solid var(--fg);
+  }
+
+  /* Main App */
+  .app-shell {
+    min-height: 100dvh;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 18px 18px 92px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .brand-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    background: var(--bg);
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 13px;
+    font-size: 14px;
+    font-weight: 550;
+    border-radius: 8px;
+  }
+
+  .mode-btn.active {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  /* Start Summary View */
+  .day-section {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    background: var(--bg);
+  }
+
+  .day-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .day-heading-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    cursor: pointer;
+  }
+
+  .day-heading-main {
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+
+  .day-heading-sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .add-entry-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--fg);
+    background: var(--bg);
+    color: var(--fg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .add-entry-btn:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .entry-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .entry-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg);
+  }
+
+  .entry-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+  }
+
+  .entry-title {
+    font-size: 15px;
+    font-weight: 500;
+    word-break: break-word;
+  }
+
+  .entry-badge {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border: 1px solid var(--fg);
+    border-radius: 999px;
+    padding: 2px 8px;
+    flex-shrink: 0;
+  }
+
+  .empty-day {
+    font-size: 14px;
+    color: var(--muted);
+    padding: 4px 0;
+  }
+
+  /* Month View */
+  .month-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .month-title {
+    font-size: 20px;
+    font-weight: 650;
+    margin: 0;
+  }
+
+  .month-nav {
+    display: flex;
+    gap: 8px;
+  }
+
+  .weekdays-grid, .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+
+  .weekday-label {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 6px 0;
+  }
+
+  .month-day-cell {
+    min-height: 68px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    background: var(--bg);
+    user-select: none;
+  }
+
+  .month-day-cell.other-month {
+    opacity: 0.38;
+  }
+
+  .month-day-cell.is-today {
+    border-color: var(--fg);
+    border-width: 1.8px;
+  }
+
+  .month-day-cell.selected-day {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .month-day-num {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .month-day-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .month-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .month-selected-panel {
+    margin-top: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    background: var(--bg);
+  }
+
+  .month-selected-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .month-selected-date {
+    font-size: 16px;
+    font-weight: 650;
+  }
+
+  /* Full Day View */
+  .full-day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .full-day-title-wrap {
+    text-align: center;
+    flex: 1;
+  }
+
+  .full-day-title {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .full-day-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 10, 10, 0.45);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 14px;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--bg);
+    color: var(--fg);
+    border-radius: 18px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    max-height: 88dvh;
+    overflow-y: auto;
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 14px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 15px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--fg);
+    margin-bottom: 14px;
+  }
+
+  .icon-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .icon-choice {
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .icon-choice.selected {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  .recap-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+  }
+
+  .recap-stat-row:last-of-type {
+    border-bottom: none;
+  }
+
+  .recap-stat-val {
+    font-size: 18px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ONBOARDING (5 Schritte) -->
+  <section id="onboarding" class="onboarding hidden">
+    <div>
+      <div class="step-dots" id="stepDots"></div>
+
+      <!-- Schritt 1: Begrüßung -->
+      <div id="obStep1" class="ob-step">
+        <h1 class="step-title" id="ob1Title"></h1>
+        <p class="step-desc" id="ob1Desc"></p>
+      </div>
+
+      <!-- Schritt 2: Sprache -->
+      <div id="obStep2" class="ob-step hidden">
+        <h1 class="step-title" id="ob2Title"></h1>
+        <div class="choice-list">
+          <button type="button" class="choice-btn" data-lang="de" id="langBtnDe">
+            <span>Deutsch</span>
+            <span id="langCheckDe"></span>
+          </button>
+          <button type="button" class="choice-btn" data-lang="en" id="langBtnEn">
+            <span>English</span>
+            <span id="langCheckEn"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Schritt 3: Bundesland -->
+      <div id="obStep3" class="ob-step hidden">
+        <h1 class="step-title" id="ob3Title"></h1>
+        <div class="choice-list" id="stateChoiceList"></div>
+      </div>
+
+      <!-- Schritt 4: Uhrzeit -->
+      <div id="obStep4" class="ob-step hidden">
+        <h1 class="step-title" id="ob4Title"></h1>
+        <div class="clock-box">
+          <div class="clock-face" aria-hidden="true">
+            <div class="clock-hand hour" id="clockHourHand"></div>
+            <div class="clock-hand minute" id="clockMinuteHand"></div>
+            <div class="clock-center"></div>
+          </div>
+          <div class="time-inputs">
+            <select id="hourSelect" class="time-select" aria-label="Stunde"></select>
+            <span class="time-colon">:</span>
+            <select id="minuteSelect" class="time-select" aria-label="Minute"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schritt 5: Benachrichtigungshinweis beim Klick auf Fertig -->
+      <div id="obStep5" class="ob-step hidden">
+        <h1 class="step-title" id="ob5Title"></h1>
+        <p class="step-desc" id="ob5Desc"></p>
+      </div>
+    </div>
+
+    <div class="onboarding-footer">
+      <button type="button" class="btn-secondary" id="obBackBtn"></button>
+      <button type="button" class="btn-primary" id="obNextBtn"></button>
+    </div>
+  </section>
+
+  <!-- HAUPT-APP -->
+  <main id="mainApp" class="app-shell hidden">
+    <header class="top-bar">
+      <h1 class="brand-title">Kalo</h1>
+
+      <div class="mode-switch" role="tablist">
+        <button type="button" class="mode-btn active" id="tabSummary"></button>
+        <button type="button" class="mode-btn" id="tabMonth"></button>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="icon-btn hidden" id="recapBtn" aria-label="Recap" title="Recap">
+          <svg class="icon-svg" viewBox="0 0 24 24">
+            <path d="M12 20V10" />
+            <path d="M18 20V4" />
+            <path d="M6 20v-6" />
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="settingsBtn" aria-label="Einstellungen">
+          <svg class="icon-svg" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Start-Tagesübersicht (Heute + nächste Tage) -->
+    <section id="summaryView"></section>
+
+    <!-- Monatsansicht -->
+    <section id="monthView" class="hidden">
+      <div class="month-header">
+        <h2 class="month-title" id="monthTitle"></h2>
+        <div class="month-nav">
+          <button type="button" class="icon-btn" id="prevMonthBtn" aria-label="Vorheriger Monat">
+            <svg class="icon-svg" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
+          </button>
+          <button type="button" class="icon-btn" id="nextMonthBtn" aria-label="Nächster Monat">
+            <svg class="icon-svg" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+        </div>
+      </div>
+      <div class="weekdays-grid" id="weekdaysGrid"></div>
+      <div class="days-grid" id="daysGrid"></div>
+
+      <div class="month-selected-panel" id="monthSelectedPanel">
+        <div class="month-selected-top">
+          <span class="month-selected-date" id="monthSelectedDateLabel"></span>
+          <button type="button" class="add-entry-btn" id="monthAddBtn" aria-label="Eintrag hinzufügen">
+            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+          </button>
+        </div>
+        <div class="entry-list" id="monthSelectedEntries"></div>
+      </div>
+    </section>
+
+    <!-- Einzelne Tagesansicht -->
+    <section id="fullDayView" class="hidden">
+      <div class="full-day-header">
+        <button type="button" class="icon-btn" id="fullDayBackBtn" aria-label="Zurück">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
+        </button>
+        <div class="full-day-title-wrap">
+          <h2 class="full-day-title" id="fullDayTitle"></h2>
+          <div class="full-day-subtitle" id="fullDaySubtitle"></div>
+        </div>
+        <button type="button" class="add-entry-btn" id="fullDayAddBtn" aria-label="Eintrag hinzufügen">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+      </div>
+      <div class="entry-list" id="fullDayEntries"></div>
+    </section>
+  </main>
+
+  <!-- Modal: Eintrag erstellen / bearbeiten -->
+  <div id="entryModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 class="modal-title" id="entryModalTitle"></h3>
+      <label class="field-label" for="entryTitleInput" id="entryTitleLabel"></label>
+      <input type="text" id="entryTitleInput" class="text-input" autocomplete="off" />
+
+      <span class="field-label" id="entryIconLabel"></span>
+      <div class="icon-picker-grid" id="entryIconPicker"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary hidden" id="deleteEntryBtn"></button>
+        <button type="button" class="btn-secondary" id="cancelEntryBtn"></button>
+        <button type="button" class="btn-primary" id="saveEntryBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Recap ab 31.12. 00:00 -->
+  <div id="recapModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 class="modal-title" id="recapModalTitle"></h3>
+      <div id="recapStatsContainer"></div>
+      <div class="modal-actions" style="margin-top:18px;">
+        <button type="button" class="btn-primary" id="closeRecapBtn"></button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'kalo_state_v1';
+
+  const BUNDESLAENDER = [
+    { code: 'BW', name: 'Baden-Württemberg' },
+    { code: 'BY', name: 'Bayern' },
+    { code: 'BE', name: 'Berlin' },
+    { code: 'BB', name: 'Brandenburg' },
+    { code: 'HB', name: 'Bremen' },
+    { code: 'HH', name: 'Hamburg' },
+    { code: 'HE', name: 'Hessen' },
+    { code: 'MV', name: 'Mecklenburg-Vorpommern' },
+    { code: 'NI', name: 'Niedersachsen' },
+    { code: 'NW', name: 'Nordrhein-Westfalen' },
+    { code: 'RP', name: 'Rheinland-Pfalz' },
+    { code: 'SL', name: 'Saarland' },
+    { code: 'SN', name: 'Sachsen' },
+    { code: 'ST', name: 'Sachsen-Anhalt' },
+    { code: 'SH', name: 'Schleswig-Holstein' },
+    { code: 'TH', name: 'Thüringen' }
+  ];
+
+  const ENTRY_ICONS = [
+    { id: 'none', label: 'Kein Symbol', paths: '' },
+    { id: 'star', label: 'Stern', paths: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />' },
+    { id: 'heart', label: 'Herz', paths: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />' },
+    { id: 'che
