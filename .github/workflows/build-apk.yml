@@ -48,7 +48,6 @@ jobs:
             let xml = fs.readFileSync(path, "utf8");
             const perm = "<uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />";
             if (!xml.includes("android.permission.POST_NOTIFICATIONS")) {
-              xml = xml.replace("<manifest", "<manifest");
               xml = xml.replace(/(<manifest[^>]*>)/, `$1\n    ${perm}`);
             }
             fs.writeFileSync(path, xml, "utf8");
