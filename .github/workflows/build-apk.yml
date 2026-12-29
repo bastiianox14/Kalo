@@ -1,0 +1,74 @@
+name: Build Kalo Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Initialize Capacitor Android project
+        run: |
+          mkdir -p capacitor-app
+          cd capacitor-app
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init Kalo com.bastiiianox14.kalo --web-dir ../www
+          rm -rf www
+          cp -r ../www ./www
+          npx cap add android
+
+      - name: Ensure POST_NOTIFICATIONS permission in AndroidManifest
+        run: |
+          MANIFEST="capacitor-app/android/app/src/main/AndroidManifest.xml"
+          node -e '
+            const fs = require("fs");
+            const path = process.argv[1];
+            let xml = fs.readFileSync(path, "utf8");
+            const perm = "<uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />";
+            if (!xml.includes("android.permission.POST_NOTIFICATIONS")) {
+              xml = xml.replace("<manifest", "<manifest");
+              xml = xml.replace(/(<manifest[^>]*>)/, `$1\n    ${perm}`);
+            }
+            fs.writeFileSync(path, xml, "utf8");
+          ' "$MANIFEST"
+
+      - name: Sync web assets to Android
+        run: |
+          cd capacitor-app
+          rm -rf www
+          cp -r ../www ./www
+          npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd capacitor-app/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kalo-debug-apk
+          path: capacitor-app/android/app/build/outputs/apk/debug/app-debug.apk
